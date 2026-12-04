@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniHire — Career Network · ULoop</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+ --purple: #7c6af7;
+ --purple-dark: #5b4bd6;
+ --purple-glow: rgba(124, 106, 247, 0.3);
+ --blue: #2aa3e0;
+ --green: #4fc78a;
+ --orange: #f7a04f;
+ --red: #f76464;
+ --bg: #080812;
+ --surface: #11112a;
+ --surface2: #1a1a35;
+ --border: rgba(124,106,247,0.2);
+ --text: #ffffff;
+ --muted: #8888aa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+button, input, select, textarea { font-family: inherit; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; }
+
+/* BACKGROUND (same as ULoop home) */
+.bg-canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.bg-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 8s ease-in-out infinite; }
+.bg-orb-1 { width: 520px; height: 520px; background: #4a3fbb; top: -150px; left: -120px; }
+.bg-orb-2 { width: 380px; height: 380px; background: #1a5a8a; top: 35%; right: -100px; animation-delay: -3s; }
+.bg-orb-3 { width: 300px; height: 300px; background: #7c2d8a; bottom: 5%; left: 15%; animation-delay: -5s; }
+@keyframes float { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-30px) scale(1.05);} }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 var(--purple-glow);} 50%{box-shadow:0 0 0 8px transparent;} }
+@keyframes popIn { from{opacity:0;transform:translateY(30px) scale(0.96);} to{opacity:1;transform:translateY(0) scale(1);} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: rgba(8,8,18,0.7); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; letter-spacing: -1px; color: #fff; text-decoration: none; white-space: nowrap; }
+.logo span { color: var(--purple); }
+.logo-dot { width: 8px; height: 8px; background: var(--purple); border-radius: 50%; display: inline-block; margin-left: 2px; animation: pulse 2s infinite; }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.btn-login, .btn-register, .btn-logout { font-family: 'Space Grotesk', sans-serif; border-radius: 50px; cursor: pointer; transition: all 0.25s; text-decoration: none; white-space: nowrap; }
+.btn-login { font-weight: 500; font-size: 0.85rem; color: #ccc; background: transparent; border: 1px solid rgba(255,255,255,0.15); padding: 8px 18px; }
+.btn-login:hover { color: #fff; border-color: var(--purple); background: rgba(124,106,247,0.1); }
+.btn-register { font-weight: 600; font-size: 0.85rem; color: #fff; background: linear-gradient(135deg, #7c6af7, #9b5cf4); border: none; padding: 9px 20px; box-shadow: 0 4px 20px rgba(124,106,247,0.4); }
+.btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,106,247,0.6); }
+.btn-logout { font-weight: 500; font-size: 0.8rem; color: #8888aa; background: transparent; border: 1px solid rgba(255,255,255,0.1); padding: 7px 14px; }
+.btn-logout:hover { color: var(--red); border-color: rgba(247,100,100,0.3); }
+.nav-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, #7c6af7, #9b5cf4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; font-family: 'Space Grotesk', sans-serif; flex-shrink: 0; }
+.nav-username { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.85rem; color: #c4b8ff; }
+.nav-role { font-family: 'Space Grotesk', sans-serif; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.nav-user { display: flex; align-items: center; gap: 10px; }
+.hide-sm { display: none; }
+
+/* PAGE HEADER */
+main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 100px 16px 40px; }
+.section-label { text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 0.72rem; font-weight: 600; color: var(--purple); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 14px; }
+.section-title { text-align: center; font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+.section-title .grad { background: linear-gradient(135deg, #ffffff 0%, #c4b8ff 40%, #2aa3e0 90%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.section-sub { text-align: center; color: var(--muted); font-size: 0.98rem; max-width: 540px; margin: 0 auto 28px; line-height: 1.7; }
+
+/* TABS */
+.uh-tabs-wrap { position: sticky; top: 70px; z-index: 50; margin: 0 0 24px; padding: 8px 0; }
+.uh-tabs { display: flex; gap: 6px; padding: 6px; background: rgba(17,17,42,0.92); backdrop-filter: blur(16px); box-shadow: 0 8px 30px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.07); border-radius: 50px; overflow-x: auto; scrollbar-width: none; }
+.uh-tabs::-webkit-scrollbar { display: none; }
+.uh-tab { flex: 1 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem; font-weight: 600; padding: 10px 16px; border-radius: 50px; border: none; background: transparent; color: #8888aa; cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+.uh-tab:hover { color: #fff; }
+.uh-tab.active { background: linear-gradient(135deg, #7c6af7, #9b5cf4); color: #fff; box-shadow: 0 4px 16px rgba(124,106,247,0.4); }
+.uh-panel { display: none; animation: fadeIn 0.3s ease; }
+.uh-panel.active { display: block; }
+
+/* BANNERS */
+.banner { display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; border: 1px solid; font-size: 0.88rem; line-height: 1.6; }
+.banner .b-icon { font-size: 1.5rem; line-height: 1; }
+.banner strong { font-family: 'Space Grotesk', sans-serif; }
+.banner.info { background: rgba(42,163,224,0.08); border-color: rgba(42,163,224,0.3); color: #bfe4f7; }
+.banner.warn { background: rgba(247,160,79,0.08); border-color: rgba(247,160,79,0.3); color: #f7d2ad; }
+.banner.purple { background: linear-gradient(135deg, #1a1740, #251f55); border-color: rgba(124,106,247,0.4); color: #ddd6ff; }
+.banner .b-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* PANEL HERO */
+.uh-hero { background: linear-gradient(145deg, #14143a, #1e1855); border: 1px solid rgba(124,106,247,0.35); border-radius: 28px; padding: 28px 20px; margin-bottom: 20px; position: relative; overflow: hidden; }
+.uh-hero::before { content: ''; position: absolute; top: -80px; right: -60px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(42,163,224,0.18) 0%, transparent 70%); pointer-events: none; }
+.uh-hero h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 900; margin-bottom: 6px; position: relative; }
+.uh-hero p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; position: relative; }
+.uh-hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; position: relative; }
+.uh-search { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.uh-input, .uh-select, .uh-textarea { width: 100%; background: #1a1a35; border: 1px solid rgba(124,106,247,0.25); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+.uh-input:focus, .uh-select:focus, .uh-textarea:focus { border-color: var(--purple); }
+.uh-input.error, .uh-textarea.error { border-color: var(--red); }
+.uh-input::placeholder, .uh-textarea::placeholder { color: #5a5a80; }
+.uh-select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #8888aa 50%), linear-gradient(135deg, #8888aa 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.uh-textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+.uh-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; position: relative; }
+.chip { font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; font-weight: 600; padding: 7px 14px; border-radius: 50px; border: 1px solid rgba(124,106,247,0.3); background: rgba(124,106,247,0.08); color: #a99cf7; cursor: pointer; transition: all 0.2s; }
+.chip:hover { border-color: var(--purple); color: #fff; }
+.chip.active { background: linear-gradient(135deg, #7c6af7, #9b5cf4); color: #fff; border-color: transparent; }
+
+/* SUB NAV (All / Saved / My applications) */
+.uh-subnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.sub-btn { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 600; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #ccc; cursor: pointer; transition: all 0.2s; }
+.sub-btn:hover { border-color: rgba(124,106,247,0.5); color: #fff; }
+.sub-btn.active { border-color: rgba(124,106,247,0.6); background: rgba(124,106,247,0.15); color: #c4b8ff; }
+.sub-btn .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: rgba(124,106,247,0.3); font-size: 0.7rem; text-align: center; }
+.spacer { flex: 1; }
+
+/* BUTTONS */
+.btn { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.82rem; padding: 9px 16px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+.btn-primary { background: linear-gradient(135deg,#7c6af7,#9b5cf4); color: #fff; box-shadow: 0 4px 14px rgba(124,106,247,0.35); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(124,106,247,0.55); }
+.btn-ghost { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: #ccc; }
+.btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.1); color: #fff; }
+.btn-blue { background: rgba(42,163,224,0.12); border-color: rgba(42,163,224,0.35); color: #6cc4ee; }
+.btn-blue:hover:not(:disabled) { background: rgba(42,163,224,0.22); color: #fff; }
+.btn-success { background: rgba(79,199,138,0.12); border-color: rgba(79,199,138,0.35); color: var(--green); }
+.btn-danger { background: rgba(247,100,100,0.08); border-color: rgba(247,100,100,0.3); color: var(--red); }
+.btn-danger:hover:not(:disabled) { background: rgba(247,100,100,0.18); }
+.btn-icon { padding: 9px 11px; }
+.btn-sm { padding: 6px 11px; font-size: 0.75rem; border-radius: 10px; }
+
+/* GRID + CARDS */
+.uh-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px 20px; transition: all 0.3s; position: relative; overflow: hidden; animation: fadeIn 0.35s ease both; }
+.card:hover { border-color: rgba(124,106,247,0.45); box-shadow: 0 14px 40px rgba(124,106,247,0.14); }
+.card.closed { opacity: 0.65; }
+.card-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.logo-box { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem; color: #fff; flex-shrink: 0; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+.logo-box img { width: 100%; height: 100%; object-fit: cover; }
+.avatar { border-radius: 50%; }
+.card-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.02rem; color: #fff; line-height: 1.3; margin-bottom: 3px; }
+.card-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+.card-text { font-size: 0.84rem; color: #b4b4cc; line-height: 1.65; margin-bottom: 12px; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tag { display: inline-block; font-family: 'Space Grotesk', sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 10px; border-radius: 50px; border: 1px solid; background: rgba(124,106,247,0.12); color: #a99cf7; border-color: rgba(124,106,247,0.25); }
+.tag.green { background: rgba(79,199,138,0.1); color: var(--green); border-color: rgba(79,199,138,0.25); }
+.tag.orange { background: rgba(247,160,79,0.1); color: var(--orange); border-color: rgba(247,160,79,0.25); }
+.tag.blue { background: rgba(42,163,224,0.1); color: #6cc4ee; border-color: rgba(42,163,224,0.25); }
+.tag.red { background: rgba(247,100,100,0.1); color: var(--red); border-color: rgba(247,100,100,0.25); }
+.tag.grey { background: rgba(255,255,255,0.05); color: #aaa; border-color: rgba(255,255,255,0.12); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.skill { font-size: 0.72rem; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #ccc; }
+.meta { font-family: 'Space Grotesk', sans-serif; font-size: 0.74rem; color: var(--muted); }
+.meta.urgent { color: var(--orange); }
+.meta.over { color: var(--red); }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.card-actions .grow { flex: 1; }
+.mini-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--purple); margin: 12px 0 5px; }
+.story { font-size: 0.83rem; color: #b4b4cc; line-height: 1.65; white-space: pre-wrap; }
+details.more summary { cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 600; color: #a99cf7; list-style: none; margin-top: 4px; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more[open] summary { margin-bottom: 4px; }
+
+/* LIST ROWS (applications, admin) */
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; animation: fadeIn 0.3s ease both; }
+.row .row-main { flex: 1; min-width: 180px; }
+
+/* EDITOR CARD */
+.editor { background: linear-gradient(145deg, #12122e, #1a1740); border: 1px solid rgba(124,106,247,0.35); border-radius: 24px; padding: 24px 20px; margin-bottom: 22px; }
+.editor-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.editor h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+.field { margin-bottom: 14px; }
+.field.full { grid-column: 1 / -1; }
+.field label { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 0.74rem; color: #aaa; margin-bottom: 6px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.field .hint { font-size: 0.72rem; color: #666688; margin-top: 5px; }
+.field .err { font-size: 0.74rem; color: var(--red); margin-top: 5px; display: none; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+.toggle-row .t-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.88rem; }
+.toggle-row .t-sub { font-size: 0.75rem; color: var(--muted); }
+.switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: rgba(255,255,255,0.12); border-radius: 26px; cursor: pointer; transition: 0.25s; }
+.slider::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
+.switch input:checked + .slider { background: linear-gradient(135deg,#4fc78a,#2aa3e0); }
+.switch input:checked + .slider::before { transform: translateX(20px); }
+
+/* STATES */
+.uh-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 0.9rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(124,106,247,0.25); border-radius: 22px; grid-column: 1 / -1; }
+.uh-state .s-emoji { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+.uh-state .s-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; font-size: 1rem; margin-bottom: 4px; }
+.uh-state .btn { margin-top: 14px; }
+.spinner { width: 30px; height: 30px; border: 3px solid rgba(124,106,247,0.2); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+.skeleton { height: 170px; border-radius: 22px; background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(124,106,247,0.07) 50%, rgba(255,255,255,0.03) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* EVENTS */
+.event-card { display: flex; gap: 16px; }
+.date-box { width: 64px; flex-shrink: 0; text-align: center; background: linear-gradient(135deg, rgba(124,106,247,0.25), rgba(42,163,224,0.2)); border: 1px solid rgba(124,106,247,0.35); border-radius: 16px; padding: 10px 6px; height: fit-content; }
+.date-box .d-mon { font-family: 'Space Grotesk', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; color: #c4b8ff; text-transform: uppercase; }
+.date-box .d-day { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; line-height: 1.1; }
+.date-box .d-yr { font-size: 0.65rem; color: var(--muted); }
+.event-body { flex: 1; min-width: 0; }
+
+/* HOW IT WORKS */
+.how-section { margin-top: 64px; }
+.how-steps { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 26px; }
+.how-step { display: flex; align-items: flex-start; gap: 16px; padding: 20px 22px; background: rgba(124,106,247,0.06); border: 1px solid rgba(124,106,247,0.15); border-radius: 18px; transition: all 0.3s; }
+.how-step:hover { background: rgba(124,106,247,0.1); transform: translateX(4px); }
+.step-num { min-width: 38px; height: 38px; background: linear-gradient(135deg, #7c6af7, #9b5cf4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+.step-heading { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+.step-text { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
+
+footer { position: relative; z-index: 1; text-align: center; padding: 30px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; font-family: 'Space Grotesk', sans-serif; margin-top: 60px; }
+footer a { color: #a99cf7; text-decoration: none; }
+
+/* MODAL (same as ULoop login modal) */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+.overlay.show { display: flex; }
+.modal-box { background: #13132a; border: 1px solid rgba(124,106,247,0.35); border-radius: 28px; padding: 34px 22px 26px; max-width: 540px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; animation: popIn 0.35s ease; }
+.modal-close-btn { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #aaa; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.modal-close-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.modal-logo { text-align: center; margin-bottom: 22px; }
+.modal-logo-text { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 900; }
+.modal-logo-text span { color: var(--purple); }
+.modal-logo-sub { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; padding-right: 36px; }
+.modal-sub { font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem; color: var(--muted); margin-bottom: 20px; }
+.btn-main { width: 100%; background: linear-gradient(135deg,#7c6af7,#9b5cf4); color: #fff; border: none; padding: 14px; border-radius: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 18px rgba(124,106,247,0.45); transition: all 0.2s; }
+.btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,106,247,0.6); }
+.btn-main:disabled { opacity: 0.6; cursor: wait; }
+.error-msg { background: rgba(247,100,100,0.1); border: 1px solid rgba(247,100,100,0.3); color: var(--red); border-radius: 10px; padding: 10px 14px; font-size: 0.82rem; font-family: 'Space Grotesk', sans-serif; margin-bottom: 14px; display: none; }
+.ok-msg { background: rgba(79,199,138,0.1); border: 1px solid rgba(79,199,138,0.3); color: var(--green); border-radius: 10px; padding: 10px 14px; font-size: 0.82rem; font-family: 'Space Grotesk', sans-serif; margin-bottom: 14px; display: none; line-height: 1.6; }
+.auth-switch { display: flex; gap: 6px; padding: 5px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 50px; margin-bottom: 20px; }
+.auth-switch button { flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 600; padding: 9px; border-radius: 50px; border: none; background: transparent; color: var(--muted); cursor: pointer; }
+.auth-switch button.active { background: linear-gradient(135deg, #7c6af7, #9b5cf4); color: #fff; }
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.role-card { background: #1a1a35; border: 2px solid rgba(124,106,247,0.2); border-radius: 16px; padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.25s; }
+.role-card:hover, .role-card.selected { border-color: var(--purple); background: linear-gradient(135deg,#1a1740,#251f55); }
+.role-card.selected { box-shadow: 0 4px 20px rgba(124,106,247,0.3); }
+.role-card .rc-emoji { font-size: 1.6rem; margin-bottom: 4px; }
+.role-card .rc-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.82rem; }
+.role-card .rc-sub { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+
+/* TOAST */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: #1a1a35; border: 1px solid rgba(124,106,247,0.45); color: #fff; padding: 12px 20px; border-radius: 50px; font-family: 'Space Grotesk', sans-serif; font-size: 0.88rem; font-weight: 600; z-index: 2000; transition: transform 0.35s cubic-bezier(0.23,1,0.32,1); box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-width: calc(100% - 32px); text-align: center; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: rgba(247,100,100,0.5); }
+
+/* LARGER SCREENS (mobile-first) */
+@media (min-width: 640px) {
+ .uh-search { flex-direction: row; }
+ .uh-search .uh-input { flex: 2; }
+ .uh-search .uh-select { flex: 1; }
+ .form-grid, .two-col { grid-template-columns: 1fr 1fr; }
+ .uh-grid { grid-template-columns: repeat(2, 1fr); }
+ .how-steps { grid-template-columns: 1fr 1fr; }
+ .modal-box { padding: 40px 36px 32px; }
+ .hide-sm { display: block; }
+}
+@media (min-width: 768px) {
+ nav { padding: 18px 40px; }
+ main { padding: 120px 24px 40px; }
+ .uh-tabs-wrap { top: 76px; margin: 0 0 28px; }
+ .uh-hero { padding: 36px 34px; }
+ .editor { padding: 30px 30px; }
+}
+@media (min-width: 1000px) {
+ .uh-grid.three { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="bg-canvas">
+ <div class="bg-orb bg-orb-1"></div>
+ <div class="bg-orb bg-orb-2"></div>
+ <div class="bg-orb bg-orb-3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+ <a class="logo" href="index.html" title="Back to ULoop">U<span>Loop</span><span class="logo-dot"></span></a>
+ <div class="nav-right">
+   <a class="btn-login hide-sm" href="index.html">← All tools</a>
+   <div id="navGuest" class="nav-right" style="display:none;">
+     <button class="btn-login" onclick="openAuth('login')">Log In</button>
+     <button class="btn-register" onclick="openAuth('signup')">Join →</button>
+   </div>
+   <div id="navUser" class="nav-user" style="display:none;">
+     <div class="nav-avatar" id="navAvatar">?</div>
+     <div class="hide-sm">
+       <div class="nav-username" id="navName"></div>
+       <div class="nav-role" id="navRole"></div>
+     </div>
+     <button class="btn-logout" onclick="logout()">Log Out</button>
+   </div>
+ </div>
+</nav>
+
+<main>
+ <!-- HEADER -->
+ <p class="section-label">✦ UniHire · Career Network</p>
+ <h1 class="section-title"><span class="grad">Find internships, meet alumni, get hired.</span></h1>
+ <p class="section-sub">💼 Jobs and internships, real alumni stories, and employers looking for Webster students — all in one place.</p>
+
+ <div id="banner"></div>
+
+ <!-- TABS -->
+ <div class="uh-tabs-wrap">
+   <div class="uh-tabs" role="tablist">
+     <button class="uh-tab active" data-tab="jobs" onclick="showTab('jobs')">💼 Jobs & Internships</button>
+     <button class="uh-tab" data-tab="alumni" onclick="showTab('alumni')">🎓 Alumni</button>
+     <button class="uh-tab" data-tab="students" onclick="showTab('students')">🧑‍💻 Students</button>
+     <button class="uh-tab" data-tab="employers" onclick="showTab('employers')">🏢 Employers</button>
+     <button class="uh-tab" data-tab="news" onclick="showTab('news')">📰 Career News</button>
+     <button class="uh-tab" data-tab="admin" onclick="showTab('admin')" id="adminTabBtn" style="display:none;">🛡️ Admin</button>
+   </div>
+ </div>
+
+ <!-- 1. JOBS -->
+ <section class="uh-panel active" id="panel-jobs">
+   <div class="uh-hero">
+     <h2>Let's find your next job 🚀</h2>
+     <p>Internships, part-time and full-time roles picked for Webster students.</p>
+     <div class="uh-search">
+       <input class="uh-input" id="jobSearch" type="search" placeholder="🔍  Search title, skill or company" oninput="renderJobs()">
+       <select class="uh-select" id="jobLocation" onchange="renderJobs()"><option value="">📍 All locations</option></select>
+     </div>
+     <div class="uh-chips" id="jobChips">
+       <button class="chip active" data-type="">All</button>
+       <button class="chip" data-type="Internship">Internship</button>
+       <button class="chip" data-type="Full-time">Full-time</button>
+       <button class="chip" data-type="Part-time">Part-time</button>
+       <button class="chip" data-type="Remote">Remote</button>
+     </div>
+   </div>
+   <div class="uh-subnav" id="jobSubnav"></div>
+   <div class="uh-grid" id="jobsList"></div>
+ </section>
+
+ <!-- 2. ALUMNI -->
+ <section class="uh-panel" id="panel-alumni">
+   <div class="uh-hero">
+     <h2>Learn from alumni who've been there 🎓</h2>
+     <p>See what graduates did as students — and the advice they'd give you today.</p>
+     <div class="uh-search">
+       <input class="uh-input" id="alumniSearch" type="search" placeholder="🔍  Search name, job title or major" oninput="renderAlumni()">
+       <select class="uh-select" id="alumniIndustry" onchange="renderAlumni()"><option value="">🏭 All industries</option></select>
+       <select class="uh-select" id="alumniCompany" onchange="renderAlumni()"><option value="">🏢 All companies</option></select>
+     </div>
+   </div>
+   <div id="alumniEditor"></div>
+   <div class="uh-grid" id="alumniList"></div>
+ </section>
+
+ <!-- 3. STUDENTS -->
+ <section class="uh-panel" id="panel-students">
+   <div id="studentsArea"></div>
+ </section>
+
+ <!-- 4. EMPLOYERS -->
+ <section class="uh-panel" id="panel-employers">
+   <div class="uh-hero">
+     <div class="uh-hero-row">
+       <div>
+         <h2>Companies hiring Webster students 🏢</h2>
+         <p>Browse employers, see what they do and jump straight to their open roles.</p>
+       </div>
+       <div id="employerHeroBtn"></div>
+     </div>
+     <div class="uh-search">
+       <input class="uh-input" id="companySearch" type="search" placeholder="🔍  Search company or industry" oninput="renderCompanies()">
+     </div>
+   </div>
+   <div id="companyEditor"></div>
+   <div class="uh-grid" id="companiesList"></div>
+ </section>
+
+ <!-- 5. NEWS & EVENTS -->
+ <section class="uh-panel" id="panel-news">
+   <div class="uh-hero">
+     <div class="uh-hero-row">
+       <div>
+         <h2>Career news & events 📰</h2>
+         <p>Partner meetings, career fairs and opportunities on campus. RSVP so we save you a seat.</p>
+       </div>
+       <div id="newsHeroBtn"></div>
+     </div>
+     <div class="uh-chips" id="newsChips">
+       <button class="chip active" data-kind="">All</button>
+       <button class="chip" data-kind="event">📅 Events</button>
+       <button class="chip" data-kind="news">📰 News</button>
+     </div>
+   </div>
+   <div class="uh-grid" id="newsList"></div>
+ </section>
+
+ <!-- 6. ADMIN -->
+ <section class="uh-panel" id="panel-admin">
+   <div class="uh-hero">
+     <h2>Admin · Verification 🛡️</h2>
+     <p>Approve alumni and employer accounts. Until approved, alumni profiles stay hidden and employers can't post jobs or search students.</p>
+   </div>
+   <div id="adminArea"></div>
+ </section>
+
+ <!-- HOW IT WORKS -->
+ <section class="how-section">
+   <p class="section-label">✦ How it works</p>
+   <h2 class="section-title" style="font-size:clamp(1.6rem,4vw,2.4rem);">From student to hired, in 4 steps</h2>
+   <div class="how-steps">
+     <div class="how-step"><div class="step-num">1</div><div><div class="step-heading">Create your profile</div><div class="step-text">Join as a Student, Alumni or Employer. Students add skills, projects, LinkedIn and portfolio — and choose if employers can see them.</div></div></div>
+     <div class="how-step"><div class="step-num">2</div><div><div class="step-heading">Explore jobs & alumni</div><div class="step-text">Search internships and jobs by skill, type and location. Read how alumni got where they are, and what they'd tell you today.</div></div></div>
+     <div class="how-step"><div class="step-num">3</div><div><div class="step-heading">Apply in one click</div><div class="step-text">Save roles you like and apply with a short note. Track every application in "My applications".</div></div></div>
+     <div class="how-step"><div class="step-num">4</div><div><div class="step-heading">Show up & connect</div><div class="step-text">RSVP to career events like partner meetings, and message alumni on LinkedIn to grow your network. 🤝</div></div></div>
+   </div>
+ </section>
+</main>
+
+<footer>© 2026 ULoop · Built for students, by students 🎓 · <a href="index.html">Back to all tools</a></footer>
+
+<!-- GENERIC MODAL -->
+<div id="modal" class="overlay" onclick="if(event.target===this) closeModal()">
+ <div class="modal-box">
+   <button class="modal-close-btn" onclick="closeModal()" aria-label="Close">✕</button>
+   <div id="modalBody"></div>
+ </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="assets/uloop-auth.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   UniHire · ULoop Career Network
+   Data lives in Supabase (see supabase/schema.sql). Nothing here is fake data.
+   ═══════════════════════════════════════════════════════════ */
+
+const S = {
+  sb: null, user: null, profile: null, tab: 'jobs',
+  jobs: null, jobsErr: null, jobType: '', jobsView: 'all',
+  saved: new Set(), applied: new Map(), myApps: [],
+  myCompany: undefined,               // undefined = not loaded, null = none
+  companies: null, companiesErr: null,
+  alumni: null, alumniErr: null,
+  students: null, studentsErr: null,
+  events: null, eventsErr: null, rsvps: new Set(), rsvpCounts: {}, newsKind: '',
+  adminList: null, adminErr: null, loadedAt: {},
+};
+const FRESH_MS = 30000;
+function stale(k) { return !S.loadedAt[k] || Date.now() - S.loadedAt[k] > FRESH_MS; }
+function markLoaded(k) { S.loadedAt[k] = Date.now(); }
+const TABS = ['jobs', 'alumni', 'students', 'employers', 'news', 'admin'];
+const LINKEDIN_RE = /^https:\/\/www\.linkedin\.com\//;
+const URL_RE = /^https?:\/\/\S+$/i;
+const PROFILE_FIELDS = 'id,full_name,role,verified,avatar_url,university,major,year,skills,projects,linkedin_url,portfolio_url,looking_for,visible_to_employers,job_title,company,city,industry,grad_year,student_story,advice';
+
+/* ─────────── HELPERS ─────────── */
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function safeUrl(u) { u = String(u || '').trim(); return URL_RE.test(u) ? u : ''; }
+function initials(name) { const p = String(name || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
+const PALETTE = [['#7c6af7', '#9b5cf4'], ['#2aa3e0', '#1a7bb0'], ['#4fc78a', '#2a9d63'], ['#f7a04f', '#e07a2a'], ['#f76464', '#c94040'], ['#9b5cf4', '#7c2d8a']];
+function colorFor(s) { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) | 0; const p = PALETTE[Math.abs(h) % PALETTE.length]; return `linear-gradient(135deg,${p[0]},${p[1]})`; }
+function logoBox(name, url, round) {
+  const u = safeUrl(url);
+  return `<div class="logo-box ${round ? 'avatar' : ''}" style="background:${colorFor(name)};position:relative;">${esc(initials(name))}${u ? `<img src="${esc(u)}" alt="" style="position:absolute;inset:0;" onerror="this.remove()">` : ''}</div>`;
+}
+function parseDate(d) { if (!d) return null; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, dd); }
+function fmtDate(d) { const x = parseDate(d); return x ? x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+function fmtTs(ts) { return ts ? new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+function todayStart() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+function todayISO() { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+function deadlineInfo(d) {
+  if (!d) return { text: 'Open until filled', cls: '' };
+  const days = Math.round((parseDate(d) - todayStart()) / 86400000);
+  if (days < 0) return { text: 'Deadline passed', cls: 'over', past: true };
+  if (days === 0) return { text: '⏳ Closes today', cls: 'urgent' };
+  if (days <= 7) return { text: `⏳ Closes in ${days} day${days > 1 ? 's' : ''}`, cls: 'urgent' };
+  return { text: '⏳ Apply by ' + fmtDate(d), cls: '' };
+}
+function splitList(s) { return [...new Set(String(s || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20); }
+function val(id) { const el = $(id); return el ? el.value.trim() : ''; }
+function orNull(v) { return v === '' ? null : v; }
+
+function skeletons(n = 4) { return Array.from({ length: n }, () => '<div class="skeleton"></div>').join(''); }
+function stateHTML(emoji, title, text, btnHTML = '') {
+  return `<div class="uh-state"><span class="s-emoji">${emoji}</span><div class="s-title">${title}</div><div>${text}</div>${btnHTML}</div>`;
+}
+function errorState(msg, retryFn) {
+  return stateHTML('⚠️', 'Something went wrong', esc(msg), `<button class="btn btn-ghost" onclick="${retryFn}">↻ Try again</button>`);
+}
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast' + (isErr ? ' error' : ''); }, 3200);
+}
+function openModal(html) { $('modalBody').innerHTML = html; $('modal').classList.add('show'); }
+function closeModal() { $('modal').classList.remove('show'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function showFormError(id, msg) { const el = $(id); if (!el) return; el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || 'Saving…'; }
+  else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+}
+function confirmModal(title, text, yesLabel, onYes) {
+  window.__confirmYes = onYes;
+  openModal(`<div class="modal-title">${title}</div><div class="modal-sub">${text}</div>
+    <div style="display:flex;gap:10px;"><button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-danger" style="flex:1" onclick="closeModal(); window.__confirmYes && window.__confirmYes()">${yesLabel}</button></div>`);
+}
+
+/* roles */
+const role = () => (S.profile ? S.profile.role : null);
+const isStudent = () => role() === 'student';
+const isAlumni = () => role() === 'alumni';
+const isEmployer = () => role() === 'employer';
+const isAdmin = () => role() === 'admin';
+const isVerified = () => !!(S.profile && S.profile.verified);
+const ROLE_LABEL = { student: '🎓 Student', alumni: '🌟 Alumni', employer: '🏢 Employer', admin: '🛡️ Admin' };
+
+/* ─────────── BOOT + SESSION ─────────── */
+async function boot() {
+  bindChips();
+  const h = location.hash.replace('#', '');
+  if (TABS.includes(h) && h !== 'admin') S.tab = h;
+  setTabUI(S.tab);
+  ['jobsList', 'alumniList', 'companiesList', 'newsList'].forEach(id => $(id).innerHTML = skeletons(2));
+  $('studentsArea').innerHTML = `<div class="uh-grid">${skeletons(2)}</div>`;
+
+  S.sb = await ULoop.init();
+  if (!S.sb) { renderNotConfigured(); return; }
+
+  S.sb.auth.onAuthStateChange(evt => {
+    if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') setTimeout(refreshSession, 0);
+  });
+  await refreshSession();
+  if (h === 'admin' && isAdmin()) showTab('admin');
+}
+
+let lastUid = 'init';
+async function refreshSession() {
+  const { data } = await S.sb.auth.getSession();
+  const user = data.session ? data.session.user : null;
+  const uid = user ? user.id : null;
+  if (uid === lastUid && (S.profile || !uid)) return;   // nothing changed
+  lastUid = uid;
+  S.user = user; S.profile = null; resetData();
+  if (user) {
+    try { S.profile = await ULoop.getProfile(); }
+    catch (e) { console.error(e); }
+  }
+  renderNav(); renderBanner();
+  $('adminTabBtn').style.display = isAdmin() ? '' : 'none';
+  if (S.tab === 'admin' && !isAdmin()) S.tab = 'jobs';
+  setTabUI(S.tab);
+  loadTab(S.tab);
+}
+
+function resetData() {
+  Object.assign(S, {
+    jobs: null, jobsErr: null, jobsView: 'all', saved: new Set(), applied: new Map(), myApps: [],
+    myCompany: undefined, companies: null, companiesErr: null, alumni: null, alumniErr: null,
+    students: null, studentsErr: null, events: null, eventsErr: null, rsvps: new Set(), rsvpCounts: {},
+    adminList: null, adminErr: null, loadedAt: {},
+  });
+}
+
+function renderNav() {
+  const p = S.profile;
+  $('navGuest').style.display = S.user ? 'none' : 'flex';
+  $('navUser').style.display = S.user ? 'flex' : 'none';
+  if (S.user) {
+    const name = (p && p.full_name) || S.user.email;
+    $('navAvatar').textContent = initials(name);
+    $('navName').textContent = name;
+    $('navRole').textContent = p ? (ROLE_LABEL[p.role] || p.role) + (p.verified ? '' : ' · pending') : '';
+  }
+}
+
+function renderBanner() {
+  const b = $('banner');
+  if (!S.user) {
+    b.innerHTML = `<div class="banner purple"><span class="b-icon">👋</span><div><strong>Join ULoop to unlock UniHire.</strong> Log in or create a free account as a Student, Alumni or Employer to see jobs, alumni and events.
+      <div class="b-actions"><button class="btn btn-primary" onclick="openAuth('signup')">Create account →</button><button class="btn btn-ghost" onclick="openAuth('login')">Log In</button></div></div></div>`;
+    return;
+  }
+  if (!S.profile) {
+    b.innerHTML = `<div class="banner warn"><span class="b-icon">⚠️</span><div><strong>We couldn't load your profile.</strong> If you are the site owner, make sure <code>supabase/schema.sql</code> was run in Supabase. Then refresh this page.</div></div>`;
+    return;
+  }
+  if ((isAlumni() || isEmployer()) && !isVerified()) {
+    const what = isAlumni() ? 'Your alumni profile will appear in the directory' : 'You can set up your company now. Posting positions and searching students';
+    b.innerHTML = `<div class="banner warn"><span class="b-icon">⏳</span><div><strong>Pending verification.</strong> ${what} ${isAlumni() ? 'once' : 'unlock once'} a ULoop admin approves your account. This usually takes a day.</div></div>`;
+    return;
+  }
+  b.innerHTML = '';
+}
+
+function renderNotConfigured() {
+  $('navGuest').style.display = 'none';
+  $('banner').innerHTML = `<div class="banner info"><span class="b-icon">⚙️</span><div><strong>UniHire isn't connected to its database yet.</strong> The site owner needs to add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in Vercel → Settings → Environment Variables, then redeploy. Steps are in <code>SETUP.md</code>.</div></div>`;
+  const s = stateHTML('🔌', 'Not connected yet', 'Listings will appear here as soon as the database is connected.');
+  ['jobsList', 'alumniList', 'companiesList', 'newsList'].forEach(id => $(id).innerHTML = s);
+  $('studentsArea').innerHTML = `<div class="uh-grid">${s}</div>`;
+  $('jobSubnav').innerHTML = '';
+}
+
+/* ─────────── TABS ─────────── */
+function setTabUI(t) {
+  document.querySelectorAll('.uh-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.uh-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+  const btn = document.querySelector(`.uh-tab[data-tab="${t}"]`);
+  if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function showTab(t) {
+  if (!TABS.includes(t)) t = 'jobs';
+  S.tab = t;
+  setTabUI(t);
+  history.replaceState(null, '', '#' + t);
+  const wrap = document.querySelector('.uh-tabs-wrap');
+  if (wrap.getBoundingClientRect().top < 60) window.scrollTo({ top: wrap.offsetTop - 70, behavior: 'smooth' });
+  loadTab(t);
+}
+function bindChips() {
+  $('jobChips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    S.jobType = c.dataset.type;
+    $('jobChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    renderJobs();
+  });
+  $('newsChips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    S.newsKind = c.dataset.kind;
+    $('newsChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    renderNews();
+  });
+}
+
+function loggedOutState(what) {
+  return stateHTML('🔒', `Log in to see ${what}`, 'UniHire is for the Webster community. It only takes a minute to join.',
+    `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary" onclick="openAuth('signup')">Join ULoop</button><button class="btn btn-ghost" onclick="openAuth('login')">Log In</button></div>`);
+}
+
+function loadTab(t) {
+  if (!S.sb) return;
+  if (!S.user) {
+    $('jobSubnav').innerHTML = '';
+    $('jobsList').innerHTML = loggedOutState('jobs & internships');
+    $('alumniEditor').innerHTML = ''; $('alumniList').innerHTML = loggedOutState('alumni');
+    $('studentsArea').innerHTML = `<div class="uh-grid">${loggedOutState('student profiles')}</div>`;
+    $('companyEditor').innerHTML = ''; $('employerHeroBtn').innerHTML = '';
+    $('companiesList').innerHTML = loggedOutState('employers');
+    $('newsHeroBtn').innerHTML = ''; $('newsList').innerHTML = loggedOutState('career news & events');
+    return;
+  }
+  if (!S.profile) {
+    const s = stateHTML('⚠️', 'Profile not found', 'Your account exists, but its profile could not be loaded.');
+    ['jobsList', 'alumniList', 'companiesList', 'newsList'].forEach(id => $(id).innerHTML = s);
+    $('studentsArea').innerHTML = `<div class="uh-grid">${s}</div>`;
+    return;
+  }
+  ({ jobs: loadJobs, alumni: loadAlumni, students: loadStudents, employers: loadCompanies, news: loadEvents, admin: loadAdmin })[t]();
+}
+
+/* ─────────── AUTH MODAL ─────────── */
+let signupRole = 'student';
+function openAuth(mode) {
+  signupRole = 'student';
+  openModal(`
+    <div class="modal-logo"><div class="modal-logo-text">U<span>Loop</span></div><div class="modal-logo-sub">UniHire · Career Network</div></div>
+    <div class="auth-switch">
+      <button id="swLogin" class="${mode === 'login' ? 'active' : ''}" onclick="authMode('login')">Log In</button>
+      <button id="swSignup" class="${mode === 'signup' ? 'active' : ''}" onclick="authMode('signup')">Sign Up</button>
+    </div>
+    <div class="error-msg" id="authErr"></div>
+    <div class="ok-msg" id="authOk"></div>
+    <form id="loginForm" style="display:${mode === 'login' ? 'block' : 'none'}" onsubmit="event.preventDefault(); doLogin(this)">
+      <div class="field"><label>Email address</label><input class="uh-input" id="liEmail" type="email" autocomplete="email" placeholder="yourname@webster.edu" required></div>
+      <div class="field"><label>Password</label><input class="uh-input" id="liPass" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+      <button class="btn-main" type="submit">Log In →</button>
+    </form>
+    <form id="signupForm" style="display:${mode === 'signup' ? 'block' : 'none'}" onsubmit="event.preventDefault(); doSignup(this)">
+      <div class="field"><label>I am a…</label>
+        <div class="role-grid">
+          <div class="role-card selected" data-role="student" onclick="pickRole('student')"><div class="rc-emoji">🎓</div><div class="rc-name">Student</div><div class="rc-sub">Find jobs</div></div>
+          <div class="role-card" data-role="alumni" onclick="pickRole('alumni')"><div class="rc-emoji">🌟</div><div class="rc-name">Alumni</div><div class="rc-sub">Give back</div></div>
+          <div class="role-card" data-role="employer" onclick="pickRole('employer')"><div class="rc-emoji">🏢</div><div class="rc-name">Employer</div><div class="rc-sub">Hire talent</div></div>
+        </div>
+        <div class="hint" id="roleHint">Student accounts are active right away.</div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label>First name</label><input class="uh-input" id="suFirst" placeholder="e.g. Asel" required maxlength="60"></div>
+        <div class="field"><label>Surname</label><input class="uh-input" id="suLast" placeholder="e.g. Karimova" required maxlength="60"></div>
+      </div>
+      <div class="field"><label>Email address</label><input class="uh-input" id="suEmail" type="email" autocomplete="email" placeholder="yourname@webster.edu" required></div>
+      <div class="field"><label>Password</label><input class="uh-input" id="suPass" type="password" autocomplete="new-password" placeholder="Min. 8 characters" minlength="8" required></div>
+      <button class="btn-main" type="submit">Create Account 🎓</button>
+    </form>`);
+}
+function authMode(m) {
+  $('swLogin').classList.toggle('active', m === 'login');
+  $('swSignup').classList.toggle('active', m === 'signup');
+  $('loginForm').style.display = m === 'login' ? 'block' : 'none';
+  $('signupForm').style.display = m === 'signup' ? 'block' : 'none';
+  showFormError('authErr', '');
+}
+function pickRole(r) {
+  signupRole = r;
+  document.querySelectorAll('.role-card').forEach(c => c.classList.toggle('selected', c.dataset.role === r));
+  $('roleHint').textContent = r === 'student' ? 'Student accounts are active right away.'
+    : '⏳ ' + (r === 'alumni' ? 'Alumni' : 'Employer') + ' accounts are checked by a ULoop admin before they go public.';
+}
+async function doLogin(form) {
+  const btn = form.querySelector('button[type=submit]');
+  showFormError('authErr', '');
+  busy(btn, true, 'Logging in…');
+  try {
+    await ULoop.signIn(val('liEmail'), $('liPass').value);
+    closeModal();
+    toast('Welcome back! 👋');
+    await refreshSession();
+  } catch (e) { showFormError('authErr', ULoop.friendlyError(e)); }
+  busy(btn, false);
+}
+async function doSignup(form) {
+  const btn = form.querySelector('button[type=submit]');
+  showFormError('authErr', '');
+  const pass = $('suPass').value;
+  if (pass.length < 8) { showFormError('authErr', 'Password must be at least 8 characters.'); return; }
+  busy(btn, true, 'Creating account…');
+  try {
+    const r = await ULoop.signUp({ email: val('suEmail'), password: pass, fullName: (val('suFirst') + ' ' + val('suLast')).trim(), role: signupRole });
+    if (r.needsConfirmation) {
+      form.style.display = 'none';
+      document.querySelector('.auth-switch').style.display = 'none';
+      const ok = $('authOk');
+      ok.innerHTML = `🎉 <strong>Almost done!</strong> We sent a confirmation link to <strong>${esc(val('suEmail'))}</strong>. Click it, then come back and log in.`;
+      ok.style.display = 'block';
+    } else {
+      closeModal();
+      toast('Account created — welcome to UniHire! 🎉');
+      await refreshSession();
+    }
+  } catch (e) { showFormError('authErr', ULoop.friendlyError(e)); }
+  busy(btn, false);
+}
+async function logout() {
+  await ULoop.signOut();
+  toast('Logged out. See you soon! 👋');
+  await refreshSession();
+}
+</script>
+<script>
+/* ═══════════════ 1. JOBS & INTERNSHIPS ═══════════════ */
+const JOB_FIELDS = 'id,title,type,location,skills,deadline,description,status,created_at,posted_by,company_id,company:companies(id,name,logo_url,industry,website)';
+const TYPE_CLS = { Internship: 'blue', 'Full-time': 'green', 'Part-time': 'orange', Remote: '' };
+
+async function loadMyCompany(force) {
+  if (!isEmployer()) { S.myCompany = null; return; }
+  if (S.myCompany !== undefined && !force) return;
+  const { data, error } = await S.sb.from('companies').select('*').eq('owner_id', S.user.id).maybeSingle();
+  if (error) throw error;
+  S.myCompany = data;
+}
+
+async function loadJobs(force) {
+  if (S.jobs && !force && !stale('jobs')) { renderJobSubnav(); renderJobs(); return; }
+  $('jobsList').innerHTML = skeletons(4);
+  try {
+    const tasks = [S.sb.from('jobs').select(JOB_FIELDS).order('created_at', { ascending: false }).limit(300)];
+    if (isStudent()) {
+      tasks.push(S.sb.from('saved_jobs').select('job_id').eq('user_id', S.user.id));
+      tasks.push(S.sb.from('applications').select('id,job_id,status,note,created_at,job:jobs(id,title,status,company:companies(name))').eq('student_id', S.user.id).order('created_at', { ascending: false }));
+    }
+    const [jobsRes, savedRes, appsRes] = await Promise.all(tasks);
+    if (jobsRes.error) throw jobsRes.error;
+    S.jobs = jobsRes.data || [];
+    if (isStudent()) {
+      if (savedRes.error) throw savedRes.error;
+      if (appsRes.error) throw appsRes.error;
+      S.saved = new Set(savedRes.data.map(r => r.job_id));
+      S.myApps = appsRes.data;
+      S.applied = new Map(appsRes.data.map(a => [a.job_id, a]));
+    }
+    if (isEmployer()) await loadMyCompany();
+    S.jobsErr = null; markLoaded('jobs');
+  } catch (e) { S.jobsErr = ULoop.friendlyError(e); }
+  fillLocations();
+  renderJobSubnav();
+  renderJobs();
+}
+
+function fillLocations() {
+  const sel = $('jobLocation'); const cur = sel.value;
+  const locs = [...new Set((S.jobs || []).map(j => j.location).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">📍 All locations</option>' + locs.map(l => `<option ${l === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+}
+
+function renderJobSubnav() {
+  const nav = $('jobSubnav');
+  if (!S.user || !S.profile) { nav.innerHTML = ''; return; }
+  const btn = (v, label, n) => `<button class="sub-btn ${S.jobsView === v ? 'active' : ''}" onclick="setJobsView('${v}')">${label}${n !== undefined ? `<span class="count">${n}</span>` : ''}</button>`;
+  const openCount = (S.jobs || []).filter(j => j.status === 'open').length;
+  let html = btn('all', '💼 All jobs', openCount);
+  if (isStudent()) html += btn('saved', '★ Saved', S.saved.size) + btn('applications', '📨 My applications', S.myApps.length);
+  if (isEmployer()) {
+    html += btn('mine', '🗂️ My postings', (S.jobs || []).filter(j => j.posted_by === S.user.id).length);
+    html += `<span class="spacer"></span><button class="btn btn-primary" onclick="openJobForm()">＋ Post a position</button>`;
+  }
+  nav.innerHTML = html;
+}
+function setJobsView(v) { S.jobsView = v; renderJobSubnav(); renderJobs(); }
+
+function renderJobs() {
+  const box = $('jobsList');
+  if (!S.sb || !S.user || !S.profile) return;
+  if (S.jobsErr) { box.innerHTML = errorState(S.jobsErr, 'loadJobs(true)'); return; }
+  if (!S.jobs) return;
+  if (S.jobsView === 'applications') { renderApplications(); return; }
+
+  let list = S.jobs;
+  if (S.jobsView === 'saved') list = list.filter(j => S.saved.has(j.id));
+  else if (S.jobsView === 'mine') list = list.filter(j => j.posted_by === S.user.id);
+  else list = list.filter(j => j.status === 'open');
+
+  const q = val('jobSearch').toLowerCase(), loc = $('jobLocation').value, type = S.jobType;
+  list = list.filter(j =>
+    (!type || j.type === type) && (!loc || j.location === loc) &&
+    (!q || [j.title, j.company && j.company.name, j.location, j.type, ...(j.skills || [])].join(' ').toLowerCase().includes(q)));
+
+  if (!list.length) {
+    const filtered = q || loc || type;
+    box.innerHTML =
+      S.jobsView === 'saved' && !filtered ? stateHTML('☆', 'No saved jobs yet', 'Tap ☆ on any job to save it for later.')
+      : S.jobsView === 'mine' && !filtered ? stateHTML('🗂️', 'No postings yet', 'Post your first position and students can apply right away.', `<button class="btn btn-primary" onclick="openJobForm()">＋ Post a position</button>`)
+      : filtered ? stateHTML('🔍', 'No matches', 'Try another keyword, location or job type.', `<button class="btn btn-ghost" onclick="clearJobFilters()">Clear filters</button>`)
+      : stateHTML('💼', 'No open positions right now', 'New internships and jobs appear here as soon as employers post them. Check back soon!');
+    return;
+  }
+  box.innerHTML = list.map(jobCard).join('');
+}
+function clearJobFilters() {
+  $('jobSearch').value = ''; $('jobLocation').value = ''; S.jobType = '';
+  $('jobChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.type === ''));
+  renderJobs();
+}
+
+function jobCard(j) {
+  const co = j.company || {};
+  const dl = deadlineInfo(j.deadline);
+  const mine = j.posted_by === S.user.id;
+  const app = S.applied.get(j.id);
+  const saved = S.saved.has(j.id);
+  let actions = `<button class="btn btn-ghost grow" onclick="openJob('${j.id}')">Details</button>`;
+  if (isStudent()) {
+    actions += `<button class="btn btn-ghost btn-icon" title="${saved ? 'Remove from saved' : 'Save job'}" aria-label="Save job" onclick="toggleSave('${j.id}', this)">${saved ? '★' : '☆'}</button>`;
+    if (app) actions += `<button class="btn btn-success" disabled>Applied ✓</button>`;
+    else if (j.status !== 'open' || dl.past) actions += `<button class="btn btn-ghost" disabled>Closed</button>`;
+    else actions += `<button class="btn btn-primary" onclick="openJob('${j.id}', true)">Apply</button>`;
+  }
+  if (mine) {
+    actions = `<button class="btn btn-blue grow" onclick="openApplicants('${j.id}')">👥 Applicants</button>
+      <button class="btn btn-ghost" onclick="openJobForm('${j.id}')">✏️ Edit</button>
+      <button class="btn ${j.status === 'open' ? 'btn-danger' : 'btn-success'}" onclick="toggleJobStatus('${j.id}', this)">${j.status === 'open' ? 'Close' : 'Reopen'}</button>`;
+  }
+  return `<article class="card ${j.status !== 'open' ? 'closed' : ''}">
+    <div class="card-top">${logoBox(co.name, co.logo_url)}
+      <div style="min-width:0"><div class="card-title">${esc(j.title)}</div><div class="card-sub">${esc(co.name || 'Company')} · 📍 ${esc(j.location)}</div></div></div>
+    <div class="tag-row"><span class="tag ${TYPE_CLS[j.type] || ''}">${esc(j.type)}</span>${j.status !== 'open' ? '<span class="tag red">Closed</span>' : ''}<span class="meta ${dl.cls}">${esc(dl.text)}</span></div>
+    ${(j.skills || []).length ? `<div class="tag-row">${j.skills.map(s => `<span class="skill">${esc(s)}</span>`).join('')}</div>` : ''}
+    <div class="card-actions">${actions}</div>
+  </article>`;
+}
+
+function findJob(id) { return (S.jobs || []).find(j => j.id === id); }
+
+function openJob(id, focusApply) {
+  const j = findJob(id); if (!j) return;
+  const co = j.company || {};
+  const dl = deadlineInfo(j.deadline);
+  const app = S.applied.get(id);
+  let applyArea = '';
+  if (isStudent()) {
+    if (app) applyArea = `<div class="ok-msg" style="display:block;">✓ You applied on ${fmtTs(app.created_at)} · Status: <strong>${esc(app.status)}</strong></div>`;
+    else if (j.status !== 'open' || dl.past) applyArea = `<div class="banner warn" style="margin:0;"><span class="b-icon">🔒</span><div>This position is no longer accepting applications.</div></div>`;
+    else applyArea = `
+      <div class="error-msg" id="applyErr"></div>
+      <div class="field"><label>Short note to the employer (optional)</label>
+        <textarea class="uh-textarea" id="applyNote" maxlength="1000" placeholder="Why are you a great fit? Mention a project or skill. Your ULoop profile is shared with this employer when you apply."></textarea></div>
+      <button class="btn-main" onclick="submitApply('${id}', this)">Apply now 🚀</button>`;
+  } else if (!(j.posted_by === S.user.id)) {
+    applyArea = `<div class="hint" style="font-size:.8rem;color:var(--muted);">ℹ️ Only student accounts can apply.</div>`;
+  }
+  const web = safeUrl(co.website);
+  openModal(`
+    <div class="card-top">${logoBox(co.name, co.logo_url)}<div style="min-width:0"><div class="modal-title">${esc(j.title)}</div><div class="card-sub">${esc(co.name || '')} · 📍 ${esc(j.location)}</div></div></div>
+    <div class="tag-row"><span class="tag ${TYPE_CLS[j.type] || ''}">${esc(j.type)}</span><span class="meta ${dl.cls}">${esc(dl.text)}</span></div>
+    ${(j.skills || []).length ? `<div class="mini-label">Skills</div><div class="tag-row">${j.skills.map(s => `<span class="skill">${esc(s)}</span>`).join('')}</div>` : ''}
+    <div class="mini-label">About the role</div>
+    <div class="story" style="margin-bottom:16px;">${esc(j.description || 'No description yet.')}</div>
+    ${web ? `<a class="btn btn-ghost btn-sm" href="${esc(web)}" target="_blank" rel="noopener" style="margin-bottom:16px;">🌐 Company website</a>` : ''}
+    ${applyArea}`);
+  if (focusApply && $('applyNote')) setTimeout(() => $('applyNote').focus(), 50);
+}
+
+async function submitApply(id, btn) {
+  showFormError('applyErr', '');
+  busy(btn, true, 'Sending…');
+  try {
+    const { data, error } = await S.sb.from('applications')
+      .insert({ job_id: id, note: orNull(val('applyNote')) })
+      .select('id,job_id,status,note,created_at').single();
+    if (error) throw error;
+    const j = findJob(id);
+    const app = { ...data, job: { id, title: j.title, status: j.status, company: { name: j.company && j.company.name } } };
+    S.applied.set(id, app); S.myApps.unshift(app);
+    closeModal();
+    toast('Applied ✓ Good luck! 🍀');
+    renderJobSubnav(); renderJobs();
+  } catch (e) {
+    if (e.code === '23505') {   // already applied (e.g. from another tab)
+      closeModal(); toast('You already applied to this job ✓'); await loadJobs(true); return;
+    }
+    showFormError('applyErr', ULoop.friendlyError(e));
+    busy(btn, false);
+  }
+}
+
+async function toggleSave(id, btn) {
+  const was = S.saved.has(id);
+  btn.disabled = true;
+  const q = was
+    ? S.sb.from('saved_jobs').delete().eq('user_id', S.user.id).eq('job_id', id)
+    : S.sb.from('saved_jobs').insert({ job_id: id });
+  const { error } = await q;
+  btn.disabled = false;
+  if (error && error.code !== '23505') { toast(ULoop.friendlyError(error), true); return; }
+  was ? S.saved.delete(id) : S.saved.add(id);
+  toast(was ? 'Removed from saved' : 'Saved ★');
+  renderJobSubnav(); renderJobs();
+}
+
+function renderApplications() {
+  const box = $('jobsList');
+  if (!S.myApps.length) {
+    box.innerHTML = stateHTML('📨', 'No applications yet', 'When you apply to a job, you can track it here.', `<button class="btn btn-primary" onclick="setJobsView('all')">Browse jobs</button>`);
+    return;
+  }
+  const stCls = { submitted: 'blue', reviewed: 'orange', accepted: 'green', rejected: 'red' };
+  box.innerHTML = `<div style="grid-column:1/-1">${S.myApps.map(a => {
+    const job = a.job;
+    return `<div class="row">
+      <div class="row-main"><div class="card-title">${job ? esc(job.title) : 'Position no longer available'}</div>
+        <div class="card-sub">${job && job.company ? esc(job.company.name) + ' · ' : ''}Applied ${fmtTs(a.created_at)}</div></div>
+      <span class="tag ${stCls[a.status] || ''}">${esc(a.status)}</span>
+      ${job ? `<button class="btn btn-ghost btn-sm" onclick="openJob('${a.job_id}')">View</button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="withdrawApp('${a.id}')">Withdraw</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+function withdrawApp(appId) {
+  confirmModal('Withdraw application?', 'The employer will no longer see this application. You can apply again later if the job is still open.', 'Withdraw', async () => {
+    const { error } = await S.sb.from('applications').delete().eq('id', appId);
+    if (error) { toast(ULoop.friendlyError(error), true); return; }
+    const a = S.myApps.find(x => x.id === appId);
+    S.myApps = S.myApps.filter(x => x.id !== appId);
+    if (a) S.applied.delete(a.job_id);
+    toast('Application withdrawn');
+    renderJobSubnav(); renderJobs();
+  });
+}
+
+/* employer: post / edit / close jobs */
+async function openJobForm(id) {
+  if (!isEmployer()) return;
+  if (!isVerified()) {
+    openModal(`<div class="modal-title">⏳ Pending verification</div><div class="modal-sub">You can post positions as soon as a ULoop admin approves your employer account.</div><button class="btn-main" onclick="closeModal()">OK</button>`);
+    return;
+  }
+  try { await loadMyCompany(); } catch (e) { toast(ULoop.friendlyError(e), true); return; }
+  if (!S.myCompany) {
+    openModal(`<div class="modal-title">🏢 Add your company first</div><div class="modal-sub">Students see your company name and logo on every job card.</div><button class="btn-main" onclick="closeModal(); showTab('employers')">Add company →</button>`);
+    return;
+  }
+  const j = id ? findJob(id) : {};
+  const types = ['Internship', 'Full-time', 'Part-time', 'Remote'];
+  openModal(`
+    <div class="modal-title">${id ? '✏️ Edit position' : '＋ Post a position'}</div>
+    <div class="modal-sub">at ${esc(S.myCompany.name)}</div>
+    <div class="error-msg" id="jobErr"></div>
+    <div class="field"><label>Job title *</label><input class="uh-input" id="jfTitle" maxlength="140" value="${esc(j.title || '')}" placeholder="e.g. Marketing Intern"></div>
+    <div class="two-col">
+      <div class="field"><label>Type *</label><select class="uh-select" id="jfType">${types.map(t => `<option ${t === j.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Location *</label><input class="uh-input" id="jfLoc" maxlength="80" value="${esc(j.location || 'Tashkent')}"></div>
+    </div>
+    <div class="field"><label>Required skills</label><input class="uh-input" id="jfSkills" value="${esc((j.skills || []).join(', '))}" placeholder="e.g. Excel, English, Canva"><div class="hint">Separate with commas</div></div>
+    <div class="field"><label>Application deadline</label><input class="uh-input" id="jfDeadline" type="date" min="${todayISO()}" value="${esc(j.deadline || '')}"></div>
+    <div class="field"><label>Description</label><textarea class="uh-textarea" id="jfDesc" maxlength="5000" style="min-height:130px" placeholder="What will the student do? What do you offer?">${esc(j.description || '')}</textarea></div>
+    <button class="btn-main" onclick="saveJob(${id ? `'${id}'` : 'null'}, this)">${id ? 'Save changes' : 'Publish position 🚀'}</button>`);
+}
+async function saveJob(id, btn) {
+  const row = {
+    title: val('jfTitle'), type: $('jfType').value, location: val('jfLoc'),
+    skills: splitList(val('jfSkills')), deadline: orNull(val('jfDeadline')), description: orNull(val('jfDesc')),
+  };
+  if (!row.title) return showFormError('jobErr', 'Please add a job title.');
+  if (!row.location) return showFormError('jobErr', 'Please add a location.');
+  busy(btn, true);
+  const q = id
+    ? S.sb.from('jobs').update(row).eq('id', id)
+    : S.sb.from('jobs').insert({ ...row, company_id: S.myCompany.id, posted_by: S.user.id });
+  const { error } = await q;
+  if (error) { busy(btn, false); return showFormError('jobErr', ULoop.friendlyError(error)); }
+  closeModal();
+  toast(id ? 'Position updated ✓' : 'Position published 🚀');
+  S.jobsView = 'mine';
+  if (S.tab !== 'jobs') showTab('jobs'); else await loadJobs(true);
+  S.companies = null;
+}
+async function toggleJobStatus(id, btn) {
+  const j = findJob(id); if (!j) return;
+  const status = j.status === 'open' ? 'closed' : 'open';
+  btn.disabled = true;
+  const { error } = await S.sb.from('jobs').update({ status }).eq('id', id);
+  btn.disabled = false;
+  if (error) { toast(ULoop.friendlyError(error), true); return; }
+  j.status = status; S.companies = null;
+  toast(status === 'open' ? 'Position reopened' : 'Position closed');
+  renderJobSubnav(); renderJobs();
+}
+async function openApplicants(id) {
+  const j = findJob(id); if (!j) return;
+  openModal(`<div class="modal-title">👥 Applicants</div><div class="modal-sub">${esc(j.title)}</div><div id="appList"><div class="uh-state"><div class="spinner"></div>Loading applicants…</div></div>`);
+  const { data, error } = await S.sb.from('applications')
+    .select('id,status,note,created_at,student:profiles(id,full_name,major,year,university,skills,linkedin_url,portfolio_url,avatar_url)')
+    .eq('job_id', id).order('created_at', { ascending: false });
+  const box = $('appList'); if (!box) return;
+  if (error) { box.innerHTML = errorState(ULoop.friendlyError(error), `openApplicants('${id}')`); return; }
+  if (!data.length) { box.innerHTML = stateHTML('📭', 'No applicants yet', 'Share your posting with students — applications show up here.'); return; }
+  box.innerHTML = data.map(a => {
+    const p = a.student || {};
+    const li = safeUrl(p.linkedin_url), pf = safeUrl(p.portfolio_url);
+    return `<div class="row" style="align-items:flex-start;">
+      ${logoBox(p.full_name, p.avatar_url, true)}
+      <div class="row-main"><div class="card-title">${esc(p.full_name || 'Student')}</div>
+        <div class="card-sub">${esc([p.major, p.year, p.university].filter(Boolean).join(' · '))}</div>
+        ${(p.skills || []).length ? `<div class="tag-row" style="margin:8px 0 0;">${p.skills.slice(0, 6).map(s => `<span class="skill">${esc(s)}</span>`).join('')}</div>` : ''}
+        ${a.note ? `<div class="story" style="margin-top:8px;">“${esc(a.note)}”</div>` : ''}
+        <div class="card-actions" style="margin-top:10px;">
+          ${li ? `<a class="btn btn-blue btn-sm" href="${esc(li)}" target="_blank" rel="noopener">in LinkedIn</a>` : ''}
+          ${pf ? `<a class="btn btn-ghost btn-sm" href="${esc(pf)}" target="_blank" rel="noopener">🌐 Portfolio</a>` : ''}
+          <select class="uh-select" style="width:auto;padding:6px 32px 6px 10px;font-size:.78rem;" onchange="setAppStatus('${a.id}', this)">
+            ${['submitted', 'reviewed', 'accepted', 'rejected'].map(s => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="meta" style="margin-top:6px;">Applied ${fmtTs(a.created_at)}</div>
+      </div></div>`;
+  }).join('');
+}
+async function setAppStatus(appId, sel) {
+  sel.disabled = true;
+  const { error } = await S.sb.from('applications').update({ status: sel.value }).eq('id', appId);
+  sel.disabled = false;
+  toast(error ? ULoop.friendlyError(error) : 'Status updated ✓', !!error);
+}
+
+/* ═══════════════ 2. ALUMNI ═══════════════ */
+async function loadAlumni(force) {
+  renderAlumniEditor();
+  if (S.alumni && !force && !stale('alumni')) { renderAlumni(); return; }
+  $('alumniList').innerHTML = skeletons(4);
+  const { data, error } = await S.sb.from('profiles').select(PROFILE_FIELDS)
+    .eq('role', 'alumni').eq('verified', true).order('grad_year', { ascending: false, nullsFirst: false });
+  S.alumniErr = error ? ULoop.friendlyError(error) : null;
+  S.alumni = error ? null : data; if (!error) markLoaded('alumni');
+  fillAlumniFilters();
+  renderAlumni();
+}
+function fillAlumniFilters() {
+  const fill = (id, key, label) => {
+    const sel = $(id), cur = sel.value;
+    const opts = [...new Set((S.alumni || []).map(a => a[key]).filter(Boolean))].sort();
+    sel.innerHTML = `<option value="">${label}</option>` + opts.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  };
+  fill('alumniIndustry', 'industry', '🏭 All industries');
+  fill('alumniCompany', 'company', '🏢 All companies');
+}
+function renderAlumni() {
+  const box = $('alumniList');
+  if (!S.user || !S.profile) return;
+  if (S.alumniErr) { box.innerHTML = errorState(S.alumniErr, 'loadAlumni(true)'); return; }
+  if (!S.alumni) return;
+  const q = val('alumniSearch').toLowerCase(), ind = $('alumniIndustry').value, co = $('alumniCompany').value;
+  const list = S.alumni.filter(a => (!ind || a.industry === ind) && (!co || a.company === co) &&
+    (!q || [a.full_name, a.job_title, a.company, a.major, a.city].join(' ').toLowerCase().includes(q)));
+  if (!list.length) {
+    box.innerHTML = (q || ind || co)
+      ? stateHTML('🔍', 'No alumni match', 'Try a different industry, company or keyword.')
+      : stateHTML('🌱', 'Alumni are joining soon', 'Graduates can create a profile by signing up as Alumni. Know one? Invite them!');
+    return;
+  }
+  box.innerHTML = list.map(alumniCard).join('');
+}
+function alumniCard(a) {
+  const li = safeUrl(a.linkedin_url);
+  return `<article class="card">
+    <div class="card-top">${logoBox(a.full_name, a.avatar_url, true)}
+      <div style="min-width:0"><div class="card-title">${esc(a.full_name)}</div>
+      <div class="card-sub">${esc(a.job_title || 'Alumni')}${a.company ? ' @ <strong style="color:#c4b8ff">' + esc(a.company) + '</strong>' : ''}</div>
+      ${a.city ? `<div class="card-sub">📍 ${esc(a.city)}</div>` : ''}</div></div>
+    <div class="tag-row">
+      ${a.major ? `<span class="tag">${esc(a.major)}</span>` : ''}
+      ${a.grad_year ? `<span class="tag grey">Class of ${esc(a.grad_year)}</span>` : ''}
+      ${a.industry ? `<span class="tag blue">${esc(a.industry)}</span>` : ''}
+    </div>
+    ${a.advice ? `<div class="mini-label">💡 Advice for current students</div><div class="story clamp">${esc(a.advice)}</div>` : ''}
+    ${a.student_story ? `<details class="more"><summary>📖 What I did as a student</summary><div class="story">${esc(a.student_story)}</div></details>` : ''}
+    <div class="card-actions">
+      ${li ? `<a class="btn btn-blue grow" href="${esc(li)}" target="_blank" rel="noopener">in LinkedIn</a>` : ''}
+      <button class="btn btn-primary ${li ? '' : 'grow'}" ${li ? '' : 'disabled title="No LinkedIn yet"'} onclick="openMessage('${a.id}')">💬 Message</button>
+    </div>
+  </article>`;
+}
+function openMessage(id) {
+  const a = (S.alumni || []).find(x => x.id === id); if (!a) return;
+  const li = safeUrl(a.linkedin_url); if (!li) return;
+  const me = S.profile;
+  const text = `Hi ${a.full_name.split(' ')[0]}! I'm ${me.full_name || 'a student'}${me.major ? ', studying ' + me.major : ''} at ${me.university || 'Webster University Tashkent'}. I found you on ULoop's UniHire and would love to hear how you got into ${a.company || 'your field'}. Would you have 15 minutes for a quick chat?`;
+  openModal(`<div class="modal-title">💬 Message ${esc(a.full_name)}</div>
+    <div class="modal-sub">Edit the note, then copy it and send it on LinkedIn.</div>
+    <div class="field"><textarea class="uh-textarea" id="msgText" style="min-height:150px">${esc(text)}</textarea></div>
+    <button class="btn-main" onclick="copyAndOpen()">Copy message & open LinkedIn →</button>`);
+  window.__msgUrl = li;
+}
+async function copyAndOpen() {
+  const url = window.__msgUrl;
+  try { await navigator.clipboard.writeText($('msgText').value); toast('Message copied — paste it on LinkedIn 📋'); } catch (e) { toast('Opening LinkedIn…'); }
+  window.open(url, '_blank', 'noopener');
+  closeModal();
+}
+
+function renderAlumniEditor() {
+  const box = $('alumniEditor');
+  if (!isAlumni()) { box.innerHTML = ''; return; }
+  const p = S.profile;
+  const incomplete = !p.job_title || !p.company;
+  box.innerHTML = `<details class="editor" ${incomplete ? 'open' : ''}>
+    <summary class="editor-head" style="cursor:pointer;list-style:none;">
+      <h3>✏️ My alumni profile</h3>
+      <span class="tag ${p.verified ? 'green' : 'orange'}">${p.verified ? '✓ Verified · public' : '⏳ Pending verification'}</span>
+    </summary>
+    <div class="error-msg" id="alErr"></div>
+    <div class="form-grid">
+      <div class="field"><label>Full name *</label><input class="uh-input" id="alName" maxlength="120" value="${esc(p.full_name)}"></div>
+      <div class="field"><label>Photo URL</label><input class="uh-input" id="alPhoto" value="${esc(p.avatar_url || '')}" placeholder="https://…/photo.jpg"></div>
+      <div class="field"><label>Job title *</label><input class="uh-input" id="alTitle" maxlength="120" value="${esc(p.job_title || '')}" placeholder="e.g. Product Analyst"></div>
+      <div class="field"><label>Company *</label><input class="uh-input" id="alCompany" maxlength="120" value="${esc(p.company || '')}" placeholder="e.g. Uzum"></div>
+      <div class="field"><label>City</label><input class="uh-input" id="alCity" maxlength="80" value="${esc(p.city || '')}" placeholder="e.g. Tashkent"></div>
+      <div class="field"><label>Industry</label><input class="uh-input" id="alIndustry" maxlength="80" value="${esc(p.industry || '')}" placeholder="e.g. Technology, Finance"></div>
+      <div class="field"><label>Major</label><input class="uh-input" id="alMajor" maxlength="120" value="${esc(p.major || '')}"></div>
+      <div class="field"><label>Graduation year</label><input class="uh-input" id="alYear" type="number" min="1950" max="2100" value="${esc(p.grad_year || '')}"></div>
+      <div class="field full"><label>LinkedIn URL</label><input class="uh-input" id="alLinkedin" value="${esc(p.linkedin_url || '')}" placeholder="https://www.linkedin.com/in/your-name"><div class="err" id="alLiErr">LinkedIn URL must start with https://www.linkedin.com/</div></div>
+      <div class="field full"><label>What I did as a student</label><textarea class="uh-textarea" id="alStory" maxlength="2000" placeholder="Clubs, projects, internships…">${esc(p.student_story || '')}</textarea></div>
+      <div class="field full"><label>Advice for current students</label><textarea class="uh-textarea" id="alAdvice" maxlength="2000" placeholder="What do you wish you knew?">${esc(p.advice || '')}</textarea></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveAlumni(this)">Save profile ✓</button>
+  </details>`;
+}
+async function saveAlumni(btn) {
+  showFormError('alErr', '');
+  const li = val('alLinkedin'), photo = val('alPhoto');
+  $('alLiErr').style.display = li && !LINKEDIN_RE.test(li) ? 'block' : 'none';
+  if (li && !LINKEDIN_RE.test(li)) return;
+  if (photo && !URL_RE.test(photo)) return showFormError('alErr', 'Photo URL must start with https://');
+  if (!val('alName') || !val('alTitle') || !val('alCompany')) return showFormError('alErr', 'Please fill in your name, job title and company.');
+  const yr = val('alYear');
+  await saveProfile(btn, {
+    full_name: val('alName'), avatar_url: orNull(photo), job_title: val('alTitle'), company: val('alCompany'),
+    city: orNull(val('alCity')), industry: orNull(val('alIndustry')), major: orNull(val('alMajor')),
+    grad_year: yr ? parseInt(yr, 10) : null, linkedin_url: orNull(li),
+    student_story: orNull(val('alStory')), advice: orNull(val('alAdvice')),
+  }, 'alErr');
+  S.alumni = null; loadAlumni();
+}
+
+async function saveProfile(btn, patch, errId) {
+  busy(btn, true);
+  const { data, error } = await S.sb.from('profiles').update(patch).eq('id', S.user.id).select('*').single();
+  busy(btn, false);
+  if (error) { showFormError(errId, ULoop.friendlyError(error)); return false; }
+  S.profile = data;
+  renderNav();
+  toast('Profile saved ✓');
+  return true;
+}
+</script>
+<script>
+/* ═══════════════ 3. STUDENTS ═══════════════ */
+const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate student'];
+const LOOKING = ['Internship', 'Full-time', 'Part-time', 'Remote', 'Not looking'];
+
+async function loadStudents(force) {
+  const area = $('studentsArea');
+  if (isStudent()) { renderStudentEditor(); return; }
+  const canSearch = (isEmployer() && isVerified()) || isAdmin();
+  const hero = `<div class="uh-hero"><h2>Find talented students 🔎</h2><p>Students who chose to be visible to employers. Filter by skill and what they're looking for.</p>
+    ${canSearch ? `<div class="uh-search">
+      <input class="uh-input" id="stuSkill" type="search" placeholder="🔍  Skill, major or name (e.g. Figma, Python)" oninput="renderStudents()">
+      <select class="uh-select" id="stuLooking" onchange="renderStudents()"><option value="">🎯 Looking for: any</option>${LOOKING.filter(l => l !== 'Not looking').map(l => `<option>${l}</option>`).join('')}</select>
+    </div>` : ''}</div>`;
+  if (!canSearch) {
+    area.innerHTML = hero + `<div class="uh-grid">${isEmployer()
+      ? stateHTML('⏳', 'Available after verification', 'Once a ULoop admin approves your employer account, you can search student profiles here.')
+      : stateHTML('🔒', 'Student profiles are private', 'Only verified employers can browse students — and only students who switched on “Visible to employers”.')}</div>`;
+    return;
+  }
+  if (!$('stuList')) area.innerHTML = hero + `<div class="uh-grid" id="stuList"></div>`;
+  if (S.students && !force && !stale('students')) { renderStudents(); return; }
+  $('stuList').innerHTML = skeletons(4);
+  const { data, error } = await S.sb.from('profiles').select(PROFILE_FIELDS)
+    .eq('role', 'student').eq('visible_to_employers', true).order('updated_at', { ascending: false });
+  S.studentsErr = error ? ULoop.friendlyError(error) : null;
+  S.students = error ? null : data; if (!error) markLoaded('students');
+  renderStudents();
+}
+function renderStudents() {
+  const box = $('stuList'); if (!box) return;
+  if (S.studentsErr) { box.innerHTML = errorState(S.studentsErr, 'loadStudents(true)'); return; }
+  if (!S.students) return;
+  const q = val('stuSkill').toLowerCase(), lf = $('stuLooking').value;
+  const list = S.students.filter(p => (!lf || p.looking_for === lf) &&
+    (!q || [p.full_name, p.major, p.university, p.projects, ...(p.skills || [])].join(' ').toLowerCase().includes(q)));
+  box.innerHTML = list.length ? list.map(studentCard).join('')
+    : (q || lf) ? stateHTML('🔍', 'No students match', 'Try a broader skill or remove the filter.')
+    : stateHTML('🌱', 'No visible students yet', 'Students appear here when they turn on “Visible to employers” in their profile.');
+}
+function studentCard(p, preview) {
+  const li = safeUrl(p.linkedin_url), pf = safeUrl(p.portfolio_url);
+  return `<article class="card">
+    <div class="card-top">${logoBox(p.full_name, p.avatar_url, true)}
+      <div style="min-width:0"><div class="card-title">${esc(p.full_name || 'Your name')}</div>
+      <div class="card-sub">${esc([p.major, p.year].filter(Boolean).join(' · ') || 'Major · Year')}</div>
+      <div class="card-sub">🏫 ${esc(p.university || 'Webster University Tashkent')}</div></div></div>
+    ${p.looking_for ? `<div class="tag-row"><span class="tag ${p.looking_for === 'Not looking' ? 'grey' : 'green'}">🎯 ${esc(p.looking_for)}</span></div>` : ''}
+    ${(p.skills || []).length ? `<div class="tag-row">${p.skills.map(s => `<span class="skill">${esc(s)}</span>`).join('')}</div>` : ''}
+    ${p.projects ? `<div class="mini-label">🚀 Projects</div><div class="story clamp">${esc(p.projects)}</div>` : ''}
+    <div class="card-actions">
+      ${li ? `<a class="btn btn-blue grow" href="${esc(li)}" target="_blank" rel="noopener">in LinkedIn</a>` : ''}
+      ${pf ? `<a class="btn btn-ghost grow" href="${esc(pf)}" target="_blank" rel="noopener">🌐 Portfolio</a>` : ''}
+      ${!li && !pf ? `<span class="meta">${preview ? 'Add LinkedIn or portfolio links so employers can learn more.' : 'No links added yet'}</span>` : ''}
+    </div>
+  </article>`;
+}
+function renderStudentEditor() {
+  const p = S.profile;
+  $('studentsArea').innerHTML = `
+    <div class="uh-hero"><h2>Your student profile 🧑‍💻</h2><p>This is what verified employers see when you turn on “Visible to employers”. Employers you apply to also see it.</p></div>
+    <div class="editor">
+      <div class="error-msg" id="stErr"></div>
+      <div class="toggle-row">
+        <div><div class="t-title">👀 Visible to employers</div><div class="t-sub">Off by default. Turn on to let verified employers find you.</div></div>
+        <label class="switch"><input type="checkbox" id="stVisible" ${p.visible_to_employers ? 'checked' : ''}><span class="slider"></span></label>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Full name *</label><input class="uh-input" id="stName" maxlength="120" value="${esc(p.full_name)}"></div>
+        <div class="field"><label>Photo URL</label><input class="uh-input" id="stPhoto" value="${esc(p.avatar_url || '')}" placeholder="https://…/photo.jpg"></div>
+        <div class="field"><label>University</label><input class="uh-input" id="stUni" maxlength="120" value="${esc(p.university || 'Webster University Tashkent')}"></div>
+        <div class="field"><label>Major</label><input class="uh-input" id="stMajor" maxlength="120" value="${esc(p.major || '')}" placeholder="e.g. Computer Science"></div>
+        <div class="field"><label>Year</label><select class="uh-select" id="stYear"><option value="">Choose…</option>${YEARS.map(y => `<option ${y === p.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+        <div class="field"><label>Looking for</label><select class="uh-select" id="stLooking"><option value="">Choose…</option>${LOOKING.map(l => `<option ${l === p.looking_for ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field full"><label>Skills</label><input class="uh-input" id="stSkills" value="${esc((p.skills || []).join(', '))}" placeholder="e.g. React.js, Figma, Public speaking"><div class="hint">Separate with commas · up to 20</div></div>
+        <div class="field full"><label>Projects</label><textarea class="uh-textarea" id="stProjects" maxlength="2000" placeholder="What have you built or led? Hackathons, clubs, research…">${esc(p.projects || '')}</textarea></div>
+        <div class="field"><label>LinkedIn URL</label><input class="uh-input" id="stLinkedin" value="${esc(p.linkedin_url || '')}" placeholder="https://www.linkedin.com/in/your-name"><div class="err" id="stLiErr">LinkedIn URL must start with https://www.linkedin.com/</div></div>
+        <div class="field"><label>Portfolio URL</label><input class="uh-input" id="stPortfolio" value="${esc(p.portfolio_url || '')}" placeholder="https://your-portfolio.com"><div class="err" id="stPfErr">Portfolio URL must start with https://</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveStudent(this)">Save profile ✓</button>
+    </div>
+    <p class="section-label" style="text-align:left;margin:4px 0 12px;">✦ Preview — how employers see you</p>
+    <div class="uh-grid"><div id="stPreview">${studentCard(p, true)}</div></div>`;
+}
+async function saveStudent(btn) {
+  showFormError('stErr', '');
+  const li = val('stLinkedin'), pf = val('stPortfolio'), photo = val('stPhoto');
+  const liBad = li && !LINKEDIN_RE.test(li), pfBad = pf && !URL_RE.test(pf);
+  $('stLiErr').style.display = liBad ? 'block' : 'none';
+  $('stPfErr').style.display = pfBad ? 'block' : 'none';
+  $('stLinkedin').classList.toggle('error', !!liBad);
+  $('stPortfolio').classList.toggle('error', !!pfBad);
+  if (liBad || pfBad) return;
+  if (photo && !URL_RE.test(photo)) return showFormError('stErr', 'Photo URL must start with https://');
+  if (!val('stName')) return showFormError('stErr', 'Please enter your name.');
+  const ok = await saveProfile(btn, {
+    full_name: val('stName'), avatar_url: orNull(photo), university: orNull(val('stUni')), major: orNull(val('stMajor')),
+    year: orNull($('stYear').value), looking_for: orNull($('stLooking').value), skills: splitList(val('stSkills')),
+    projects: orNull(val('stProjects')), linkedin_url: orNull(li), portfolio_url: orNull(pf),
+    visible_to_employers: $('stVisible').checked,
+  }, 'stErr');
+  if (ok) $('stPreview').innerHTML = studentCard(S.profile, true);
+}
+
+/* ═══════════════ 4. EMPLOYERS ═══════════════ */
+async function loadCompanies(force) {
+  try { await loadMyCompany(force); } catch (e) { console.error(e); }
+  renderCompanyEditor();
+  if (S.companies && !force && !stale('companies')) { renderCompanies(); return; }
+  $('companiesList').innerHTML = skeletons(4);
+  const { data, error } = await S.sb.from('companies').select('id,name,logo_url,industry,description,website,owner_id,jobs(id,status)').order('name');
+  S.companiesErr = error ? ULoop.friendlyError(error) : null;
+  S.companies = error ? null : data; if (!error) markLoaded('companies');
+  renderCompanies();
+}
+function renderCompanies() {
+  const box = $('companiesList');
+  if (!S.user || !S.profile) return;
+  if (S.companiesErr) { box.innerHTML = errorState(S.companiesErr, 'loadCompanies(true)'); return; }
+  if (!S.companies) return;
+  const q = val('companySearch').toLowerCase();
+  const list = S.companies.filter(c => !q || [c.name, c.industry, c.description].join(' ').toLowerCase().includes(q));
+  if (!list.length) {
+    box.innerHTML = q ? stateHTML('🔍', 'No companies match', 'Try another name or industry.')
+      : stateHTML('🏢', 'No companies yet', 'Employers appear here when they join UniHire and add their company.');
+    return;
+  }
+  box.innerHTML = list.map(c => {
+    const open = (c.jobs || []).filter(j => j.status === 'open').length;
+    const web = safeUrl(c.website);
+    return `<article class="card">
+      <div class="card-top">${logoBox(c.name, c.logo_url)}<div style="min-width:0"><div class="card-title">${esc(c.name)}</div>
+        ${c.industry ? `<div class="tag-row" style="margin:6px 0 0;"><span class="tag blue">${esc(c.industry)}</span></div>` : ''}</div></div>
+      ${c.description ? `<div class="card-text clamp">${esc(c.description)}</div>` : ''}
+      <div class="card-actions">
+        <button class="btn ${open ? 'btn-primary' : 'btn-ghost'} grow" ${open ? '' : 'disabled'} onclick="jobsForCompany('${c.id}')">💼 ${open} open role${open === 1 ? '' : 's'}${open ? ' →' : ''}</button>
+        ${web ? `<a class="btn btn-ghost" href="${esc(web)}" target="_blank" rel="noopener">🌐 Website</a>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+}
+function jobsForCompany(id) {
+  const c = (S.companies || []).find(x => x.id === id); if (!c) return;
+  S.jobsView = 'all'; S.jobs = null;   // always fetch fresh roles
+  $('jobSearch').value = c.name;
+  showTab('jobs');
+}
+function renderCompanyEditor() {
+  const box = $('companyEditor'), heroBtn = $('employerHeroBtn');
+  heroBtn.innerHTML = isEmployer() && isVerified() && S.myCompany ? `<button class="btn btn-primary" onclick="openJobForm()">＋ Post a position</button>` : '';
+  if (!isEmployer()) { box.innerHTML = ''; return; }
+  const c = S.myCompany || {};
+  const isNew = !S.myCompany;
+  box.innerHTML = `<details class="editor" ${isNew ? 'open' : ''}>
+    <summary class="editor-head" style="cursor:pointer;list-style:none;">
+      <h3>${isNew ? '🏢 Add your company' : '✏️ My company · ' + esc(c.name)}</h3>
+      <span class="tag ${isVerified() ? 'green' : 'orange'}">${isVerified() ? '✓ Verified employer' : '⏳ Pending verification'}</span>
+    </summary>
+    <div class="error-msg" id="coErr"></div>
+    <div class="form-grid">
+      <div class="field"><label>Company name *</label><input class="uh-input" id="coName" maxlength="120" value="${esc(c.name || '')}"></div>
+      <div class="field"><label>Industry</label><input class="uh-input" id="coIndustry" maxlength="80" value="${esc(c.industry || '')}" placeholder="e.g. Banking, Technology"></div>
+      <div class="field"><label>Logo URL</label><input class="uh-input" id="coLogo" value="${esc(c.logo_url || '')}" placeholder="https://…/logo.png"></div>
+      <div class="field"><label>Website</label><input class="uh-input" id="coWeb" value="${esc(c.website || '')}" placeholder="https://company.uz"></div>
+      <div class="field full"><label>Description</label><textarea class="uh-textarea" id="coDesc" maxlength="2000" placeholder="What does your company do? Why should students join?">${esc(c.description || '')}</textarea></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveCompany(this)">${isNew ? 'Create company ✓' : 'Save changes ✓'}</button>
+  </details>`;
+}
+async function saveCompany(btn) {
+  showFormError('coErr', '');
+  const row = { name: val('coName'), industry: orNull(val('coIndustry')), logo_url: orNull(val('coLogo')), website: orNull(val('coWeb')), description: orNull(val('coDesc')) };
+  if (!row.name) return showFormError('coErr', 'Please enter the company name.');
+  if (row.logo_url && !URL_RE.test(row.logo_url)) return showFormError('coErr', 'Logo URL must start with https://');
+  if (row.website && !URL_RE.test(row.website)) return showFormError('coErr', 'Website must start with https://');
+  busy(btn, true);
+  const q = S.myCompany
+    ? S.sb.from('companies').update(row).eq('id', S.myCompany.id).select('*').single()
+    : S.sb.from('companies').insert({ ...row, owner_id: S.user.id }).select('*').single();
+  const { data, error } = await q;
+  busy(btn, false);
+  if (error) return showFormError('coErr', ULoop.friendlyError(error));
+  S.myCompany = data; S.companies = null; S.jobs = null;
+  toast('Company saved ✓');
+  renderBanner();
+  loadCompanies();
+}
+
+/* ═══════════════ 5. CAREER NEWS & EVENTS ═══════════════ */
+async function loadEvents(force) {
+  $('newsHeroBtn').innerHTML = isAdmin() ? `<button class="btn btn-primary" onclick="openEventForm()">＋ Add news or event</button>` : '';
+  if (S.events && !force && !stale('events')) { renderNews(); return; }
+  $('newsList').innerHTML = skeletons(2);
+  const [ev, mine, counts] = await Promise.all([
+    S.sb.from('events').select('*').order('event_date', { ascending: true }),
+    S.sb.from('event_rsvps').select('event_id').eq('user_id', S.user.id),
+    S.sb.rpc('event_rsvp_counts'),
+  ]);
+  const err = ev.error || mine.error;
+  S.eventsErr = err ? ULoop.friendlyError(err) : null;
+  S.events = err ? null : ev.data; if (!err) markLoaded('events');
+  if (!err) {
+    S.rsvps = new Set(mine.data.map(r => r.event_id));
+    S.rsvpCounts = {};
+    (counts.data || []).forEach(r => { S.rsvpCounts[r.event_id] = Number(r.going); });
+  }
+  renderNews();
+}
+function renderNews() {
+  const box = $('newsList');
+  if (!S.user || !S.profile) return;
+  if (S.eventsErr) { box.innerHTML = errorState(S.eventsErr, 'loadEvents(true)'); return; }
+  if (!S.events) return;
+  const t = todayISO();
+  let list = S.events.filter(e => !S.newsKind || e.kind === S.newsKind);
+  const upcoming = list.filter(e => e.event_date >= t);
+  const past = list.filter(e => e.event_date < t).reverse();
+  list = [...upcoming, ...past];
+  if (!list.length) {
+    box.innerHTML = stateHTML('📭', 'Nothing here yet', isAdmin() ? 'Add the first news post or event.' : 'Career events and news will be posted here. Check back soon!',
+      isAdmin() ? `<button class="btn btn-primary" onclick="openEventForm()">＋ Add news or event</button>` : '');
+    return;
+  }
+  box.innerHTML = list.map(e => eventCard(e, e.event_date < t)).join('');
+}
+function eventCard(e, isPast) {
+  const d = parseDate(e.event_date);
+  const going = S.rsvps.has(e.id), n = S.rsvpCounts[e.id] || 0;
+  const rsvp = e.kind === 'event' && !isPast
+    ? `<button class="btn ${going ? 'btn-success' : 'btn-primary'} grow" onclick="toggleRsvp('${e.id}', this)">${going ? 'Going ✓' : 'RSVP 🙋'}</button><span class="meta" style="align-self:center;">👥 ${n} going</span>` : '';
+  const admin = isAdmin() ? `<button class="btn btn-ghost btn-sm" onclick="openEventForm('${e.id}')">✏️ Edit</button><button class="btn btn-danger btn-sm" onclick="deleteEvent('${e.id}')">🗑 Delete</button>` : '';
+  return `<article class="card event-card ${isPast ? 'closed' : ''}">
+    <div class="date-box"><div class="d-mon">${d.toLocaleDateString('en-GB', { month: 'short' })}</div><div class="d-day">${d.getDate()}</div><div class="d-yr">${d.getFullYear()}</div></div>
+    <div class="event-body">
+      <div class="tag-row"><span class="tag ${e.kind === 'event' ? 'green' : 'blue'}">${e.kind === 'event' ? '📅 Event' : '📰 News'}</span>${isPast ? '<span class="tag grey">Past</span>' : ''}</div>
+      <div class="card-title">${esc(e.title)}</div>
+      ${e.location ? `<div class="card-sub" style="margin-bottom:8px;">📍 ${esc(e.location)}</div>` : ''}
+      ${e.description ? `<div class="card-text">${esc(e.description)}</div>` : ''}
+      ${rsvp || admin ? `<div class="card-actions">${rsvp}${admin}</div>` : ''}
+    </div>
+  </article>`;
+}
+async function toggleRsvp(id, btn) {
+  const was = S.rsvps.has(id);
+  btn.disabled = true;
+  const { error } = was
+    ? await S.sb.from('event_rsvps').delete().eq('event_id', id).eq('user_id', S.user.id)
+    : await S.sb.from('event_rsvps').insert({ event_id: id });
+  btn.disabled = false;
+  if (error && error.code !== '23505') { toast(ULoop.friendlyError(error), true); return; }
+  if (was) { S.rsvps.delete(id); S.rsvpCounts[id] = Math.max(0, (S.rsvpCounts[id] || 1) - 1); }
+  else { S.rsvps.add(id); S.rsvpCounts[id] = (S.rsvpCounts[id] || 0) + 1; }
+  toast(was ? 'RSVP cancelled' : "You're going! See you there 🎉");
+  renderNews();
+}
+function openEventForm(id) {
+  if (!isAdmin()) return;
+  const e = id ? (S.events || []).find(x => x.id === id) || {} : { kind: 'event' };
+  openModal(`<div class="modal-title">${id ? '✏️ Edit post' : '＋ Add news or event'}</div><div class="modal-sub">Visible to everyone logged in to ULoop.</div>
+    <div class="error-msg" id="evErr"></div>
+    <div class="two-col">
+      <div class="field"><label>Type</label><select class="uh-select" id="evKind"><option value="event" ${e.kind === 'event' ? 'selected' : ''}>📅 Event</option><option value="news" ${e.kind === 'news' ? 'selected' : ''}>📰 News</option></select></div>
+      <div class="field"><label>Date *</label><input class="uh-input" id="evDate" type="date" value="${esc(e.event_date || '')}"></div>
+    </div>
+    <div class="field"><label>Title *</label><input class="uh-input" id="evTitle" maxlength="160" value="${esc(e.title || '')}"></div>
+    <div class="field"><label>Location</label><input class="uh-input" id="evLoc" maxlength="120" value="${esc(e.location || '')}" placeholder="e.g. Webster University Tashkent, Room 201"></div>
+    <div class="field"><label>Description</label><textarea class="uh-textarea" id="evDesc" maxlength="3000">${esc(e.description || '')}</textarea></div>
+    <button class="btn-main" onclick="saveEvent(${id ? `'${id}'` : 'null'}, this)">${id ? 'Save changes' : 'Publish ✓'}</button>`);
+}
+async function saveEvent(id, btn) {
+  const row = { kind: $('evKind').value, event_date: val('evDate'), title: val('evTitle'), location: orNull(val('evLoc')), description: orNull(val('evDesc')) };
+  if (!row.title || !row.event_date) return showFormError('evErr', 'Please add a title and date.');
+  busy(btn, true);
+  const { error } = id ? await S.sb.from('events').update(row).eq('id', id) : await S.sb.from('events').insert(row);
+  if (error) { busy(btn, false); return showFormError('evErr', ULoop.friendlyError(error)); }
+  closeModal(); toast(id ? 'Post updated ✓' : 'Published ✓');
+  loadEvents(true);
+}
+function deleteEvent(id) {
+  confirmModal('Delete this post?', 'This also removes all RSVPs. It cannot be undone.', 'Delete', async () => {
+    const { error } = await S.sb.from('events').delete().eq('id', id);
+    if (error) { toast(ULoop.friendlyError(error), true); return; }
+    toast('Deleted'); loadEvents(true);
+  });
+}
+
+/* ═══════════════ 6. ADMIN ═══════════════ */
+async function loadAdmin() {
+  const box = $('adminArea');
+  if (!isAdmin()) { box.innerHTML = stateHTML('🔒', 'Admins only', ''); return; }
+  box.innerHTML = `<div class="uh-state"><div class="spinner"></div>Loading accounts…</div>`;
+  const { data, error } = await S.sb.from('profiles').select('id,full_name,role,verified,job_title,company,created_at')
+    .in('role', ['alumni', 'employer']).order('created_at', { ascending: false });
+  if (error) { box.innerHTML = errorState(ULoop.friendlyError(error), 'loadAdmin()'); return; }
+  const row = p => `<div class="row">${logoBox(p.full_name, null, true)}
+    <div class="row-main"><div class="card-title">${esc(p.full_name || '(no name)')}</div>
+      <div class="card-sub">${ROLE_LABEL[p.role]}${p.job_title || p.company ? ' · ' + esc([p.job_title, p.company].filter(Boolean).join(' @ ')) : ''} · joined ${fmtTs(p.created_at)}</div></div>
+    ${p.verified ? `<button class="btn btn-danger btn-sm" onclick="setVerified('${p.id}', false, this)">Revoke</button>`
+      : `<button class="btn btn-success btn-sm" onclick="setVerified('${p.id}', true, this)">✓ Approve</button>`}
+  </div>`;
+  const pending = data.filter(p => !p.verified), done = data.filter(p => p.verified);
+  box.innerHTML = `<p class="section-label" style="text-align:left;">✦ Pending (${pending.length})</p>
+    ${pending.length ? pending.map(row).join('') : stateHTML('🎉', 'All caught up', 'No accounts waiting for approval.')}
+    <p class="section-label" style="text-align:left;margin-top:28px;">✦ Verified (${done.length})</p>
+    ${done.length ? done.map(row).join('') : '<div class="meta">None yet.</div>'}
+    <div class="banner info" style="margin-top:24px;"><span class="b-icon">💡</span><div>Tip: check each person (e.g. their LinkedIn or company email) before approving. Find their email in Supabase → Authentication → Users.</div></div>`;
+}
+async function setVerified(id, verified, btn) {
+  btn.disabled = true;
+  const { error } = await S.sb.from('profiles').update({ verified }).eq('id', id);
+  if (error) { btn.disabled = false; toast(ULoop.friendlyError(error), true); return; }
+  toast(verified ? 'Approved ✓' : 'Verification revoked');
+  S.alumni = null; S.companies = null;
+  loadAdmin();
+}
+
+boot();
+</script>
+</body>
+</html>
