@@ -1,12 +1,17 @@
 // Vercel serverless function: gives the website its PUBLIC Supabase settings.
-// Set SUPABASE_URL and SUPABASE_ANON_KEY in Vercel → Project → Settings → Environment Variables.
-// The anon key is designed to be public; Row Level Security in supabase/schema.sql protects the data.
-// Never put the service_role key here.
+// Works with the Vercel ↔ Supabase integration (it adds these variables automatically)
+// and with variables you add by hand. Only public keys are used — never the secret/service_role key.
 
 module.exports = (req, res) => {
+  const env = process.env;
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
-    supabaseUrl: process.env.SUPABASE_URL || "",
-    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+    supabaseUrl: env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || "",
+    supabaseAnonKey:
+      env.SUPABASE_PUBLISHABLE_KEY ||
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      env.SUPABASE_ANON_KEY ||
+      env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      "",
   });
 };
