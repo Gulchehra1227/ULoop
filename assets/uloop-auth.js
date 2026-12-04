@@ -91,5 +91,6 @@
     if (/Failed to fetch|NetworkError/i.test(m)) return "Network error — check your connection.";
     return m;
   }
-    window.ULoop = { init, getUser, getProfile, signUp, signIn, signOut, friendlyError };
+
+  window.ULoop = { init, getUser, getProfile, signUp, signIn, signOut, friendlyError };
 })();
